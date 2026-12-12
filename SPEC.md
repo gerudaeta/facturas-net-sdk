@@ -2241,15 +2241,16 @@ El original no tiene estos tres servicios: la fuente es la documentación oficia
 - Los ejemplos XML de los manuales están cortados por saltos de página (etiquetas partidas o faltantes); las respuestas de prueba son esos ejemplos reparados y completados con los campos del WSDL que no traen.
 
 **Confirmado en homologación (2026-12-12):**
-- El certificado de homologación se asocia a A4, A10 y A100 y los tres responden (tests de integración y una sonda manual).
-- Persona inexistente: A5, A4 y A10 responden HTTP 500 con el fault `No existe persona con ese Id`, que la heurística "no existe" convierte en `null`.
+- El certificado de homologación se asocia en WSASS a `ws_sr_padron_a4`, `ws_sr_padron_a10` y `ws_sr_padron_a100` y los tres responden (tests de integración y una sonda manual). Sin la asociación, WSAA rechaza el ticket con `Computador no autorizado a acceder al servicio`, que se clasifica como `ArcaAuthenticationException` con `UnauthorizedComputer`.
+- Persona inexistente: A5, A4 y A10 responden HTTP 500 con `soap:Fault`, `faultcode` `soap:Server`, `faultstring` `No existe persona con ese Id` y `detail` con `SRValidationException` vacía. La heurística "no existe" lo convierte en `null`.
 - A4 tiene otro fault para algunos CUIT de prueba: `No es posible calcular el id AT`. No es "no existe", así que se lanza como `ArcaSoapFaultException` (correcto: no hay forma de distinguirlo de un error del servicio).
-- A100 con un `collectionName` inválido responde un fault (`ParameterDefinition no encontrada en PUC_PARAM.DICCIONARIO_PARAMETROS - <nombre>`), nunca una colección vacía; se lanza.
+- A100 con un `collectionName` inválido responde HTTP 500 con `faultstring` `ParameterDefinition no encontrada en PUC_PARAM.DICCIONARIO_PARAMETROS - <nombre>`, sin `detail`, nunca una colección vacía; se lanza como `ArcaSoapFaultException`.
+- `getPersona` de A4 y A10 (CUIT de prueba 33693450239) y `getParameterCollectionByName` de A100 (`SUPA.E_PROVINCIA`: 24 parámetros con los atributos `NOMBRE_PROVINCIA`, `COD_PROVINCIA` y `CODIGO_SIM_PROVINCIA`) se interpretan sin errores. El padrón de homologación es una base de prueba: CUITs reales pueden no existir.
 - Tamaño de las colecciones grandes: `PUC_PARAM.T_CALLE` ≈ 1 MB y 2433 filas; `PUC_PARAM.T_LOCALIDAD` ≈ 4,5 MB y 11 377 filas. Entran en una respuesta con la configuración por defecto.
 - A10 no devuelve `actividad`: trae `idActividadPrincipal` y `descripcionActividadPrincipal`, como dice el WSDL.
 
 **Pendiente de confirmar en homologación:**
-- Faults de autenticación y de CUIT fuera de `relations` en los tres servicios (se asume el mismo "No apareció CUIT en lista de relaciones" de A5/A13).
+- Faults de autenticación del propio servicio y de CUIT fuera de `relations` en los tres servicios (se asume el mismo "No apareció CUIT en lista de relaciones" de A5/A13).
 - La lista real de colecciones de A100 (la del manual tiene nombres cortados y filas sin nombre).
 - A4 `tipoRegimen`: código o descripción. La persona de prueba que respondió trae `regimen` con `idRegimen` pero sin `tipoRegimen`.
 
