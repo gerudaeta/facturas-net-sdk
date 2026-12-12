@@ -90,7 +90,7 @@ Con inyección de dependencias, `services.AddArcaClient();` lee las variables `A
 
 ## Observabilidad
 
-El SDK emite trazas y métricas con `System.Diagnostics`, sin dependencias nuevas. Para verlas con OpenTelemetry:
+El SDK emite trazas, métricas y logs con `System.Diagnostics` y `Microsoft.Extensions.Logging`, sin dependencias nuevas. Para verlas con OpenTelemetry:
 
 ```csharp
 builder.Services.AddOpenTelemetry()
@@ -101,6 +101,7 @@ builder.Services.AddOpenTelemetry()
 - Spans: `"{servicio} {operación}"` por cada llamada SOAP y `"ArcaClient {método}"` por cada emisión, nota o recuperación.
 - Métricas: `arca.soap.duration` (histograma, segundos) y `arca.issue.results` (contador).
 - Tags: `arca.service`, `arca.operation`, `arca.result`, `server.address` y `error.type`. Nunca llevan CUIT, CAE, números de comprobante, tokens ni URLs completas.
+- Logs: cada resultado fiscal de `ArcaClient` se registra por el `ILoggerFactory` que le pasás. `Authorized` va en Information (EventId 70), `Rejected` en Warning con los códigos de ARCA (71), `Indeterminate` en Warning con el motivo y el método para resolverlo, `RecoverAsync` o `RecoverExportAsync` (72) y `Conflict` en Error (73). Nunca llevan CUIT, CAE ni importes.
 
 ## Documentación
 
@@ -123,7 +124,7 @@ builder.Services.AddOpenTelemetry()
 
 ## Ejemplos
 
-En [`examples/`](https://github.com/gerudaeta/facturas-net-sdk/tree/main/examples) hay aplicaciones de consola copiables: factura C, facturas A y B, nota de crédito parcial, nota de débito, FCE MiPyME, factura de exportación, recuperación tras un timeout y consulta de padrón.
+En [`examples/`](https://github.com/gerudaeta/facturas-net-sdk/tree/main/examples) hay aplicaciones de consola copiables: factura C, facturas A y B, nota de crédito parcial, nota de débito, FCE MiPyME, factura de exportación, recuperación tras un timeout y consulta de padrón (A5, A4, A10, A13 y A100).
 
 ## Compilar y probar desde el código fuente
 

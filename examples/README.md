@@ -25,7 +25,7 @@ Para generar la clave, el CSR y verificar la configuración usá la CLI (`factur
 | `FceInvoice` | Factura de crédito electrónica MiPyME (FCE) A | `EXAMPLE_RECEIVER_TAX_ID`, `EXAMPLE_FCE_CBU` |
 | `RecoverAfterTimeout` | Clave de idempotencia con store en memoria y `RecoverAsync`, con inyección de dependencias | - |
 | `ExportInvoice` | Factura E de exportación de servicios por WSFEX: vista previa, clave de idempotencia y `RecoverExportAsync` | `EXAMPLE_RECEIVER_TAX_ID` (identificación del receptor en su país); `ARCA_SALES_POINT` debe ser un punto de venta de exportación |
-| `PadronLookup` | Consulta de un contribuyente en el padrón A5 | argumento: CUIT a consultar |
+| `PadronLookup` | Consulta al padrón: constancia A5 (por defecto), A4, A10, documento A13 y colecciones A100 | argumentos: `<CUIT>`, `<CUIT> a4`, `<CUIT> a10`, `dni <número>` o `a100 <colección>`; el certificado debe estar asociado a cada servicio de padrón |
 
 ## Cómo correrlos
 
@@ -36,6 +36,8 @@ export ARCA_CERTIFICATE_PEM="$(< facturas.crt)" ARCA_PRIVATE_KEY_PEM="$(< factur
 dotnet run --project examples/MonotributoInvoiceC
 dotnet run --project examples/CreditNotePartial -- 42
 dotnet run --project examples/PadronLookup -- 20000000001   # CUIT de ejemplo, reemplazalo
+dotnet run --project examples/PadronLookup -- 20000000001 a4
+dotnet run --project examples/PadronLookup -- a100 SUPA.E_PROVINCIA
 ```
 
 Cada ejemplo maneja el resultado con un `switch` sobre `IssueResult.Authorized`, `Rejected`, `Indeterminate` y `Conflict` (`ExportIssueResult` en `ExportInvoice`). Ver `Print` al final de cada `Program.cs`.
