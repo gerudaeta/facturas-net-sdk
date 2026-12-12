@@ -33,8 +33,22 @@ if (mode is null)
     return;
 }
 
+ArcaOptions options;
+try
+{
+    options = ArcaOptions.FromEnvironment();
+}
+catch (ArcaConfigurationException ex)
+{
+    // Falta o es inválida alguna variable ARCA_*: se explica sin stack trace.
+    Console.Error.WriteLine($"Configuración incompleta: {ex.Message}");
+    Console.Error.WriteLine("Definí ARCA_ENVIRONMENT, ARCA_TAX_ID, ARCA_CERTIFICATE_PEM y ARCA_PRIVATE_KEY_PEM (ver examples/README.md).");
+    Environment.ExitCode = 1;
+    return;
+}
+
 var http = new ServiceCollection().AddHttpClient().BuildServiceProvider().GetRequiredService<IHttpClientFactory>();
-var padron = new ArcaClient(http, ArcaOptions.FromEnvironment()).Padron;
+var padron = new ArcaClient(http, options).Padron;
 var number = mode is "a100" ? 0 : long.Parse(args[mode is "dni" ? 1 : 0], CultureInfo.InvariantCulture);
 
 switch (mode)
