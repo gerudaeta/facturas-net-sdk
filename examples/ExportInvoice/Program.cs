@@ -18,6 +18,9 @@ var client = new ArcaClient(http, ArcaOptions.FromEnvironment(), store: new InMe
 var fiscalZone = TimeZoneInfo.FindSystemTimeZoneById("America/Argentina/Buenos_Aires");
 var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(TimeProvider.System.GetUtcNow(), fiscalZone).Date);
 
+// ARCA rechaza una cotización que no coincida con la suya (error 2053): se le pide la del dólar.
+var exchangeRate = await client.Wsfex.GetExchangeRateAsync(Currency.DollarId);
+
 var request = new ExportIssueRequest
 {
     SalesPoint = salesPoint,
@@ -33,7 +36,7 @@ var request = new ExportIssueRequest
     Items = [new ExportItem { Description = "Servicios de consultoría", Unit = 7, Quantity = 1m, UnitPrice = 1_000m, Amount = 100_000 }],
     PaymentTerms = "Transferencia bancaria",
     Currency = Currency.Usd,
-    ExchangeRate = 1_000m, // pesos por dólar; ARCA lo compara con su cotización (ver client.Wsfex.GetExchangeRateAsync)
+    ExchangeRate = exchangeRate.Rate, // pesos por dólar
 };
 
 // Vista previa: calcula lo que se enviaría sin ninguna llamada a ARCA.

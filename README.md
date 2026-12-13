@@ -84,7 +84,7 @@ Con inyección de dependencias, `services.AddArcaClient();` lee las variables `A
   }
   ```
 
-  La emisión de exportación todavía no se verificó contra la homologación de ARCA.
+  La emisión de exportación se verificó contra la homologación de ARCA (factura E de servicios en dólares).
 
 - **CLI.** `facturas-net init` genera la clave y el CSR, `facturas-net cert` guarda el certificado y `facturas-net check` prueba cada capa y nombra la que falla. `facturas-net issue` emite una factura de ARS 1 en homologación.
 
