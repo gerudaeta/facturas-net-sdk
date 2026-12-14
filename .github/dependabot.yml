@@ -10,6 +10,12 @@ updates:
       test:
         patterns: ["xunit*", "Verify*", "AwesomeAssertions"]
     ignore:
+      # The packages target net10.0, so their runtime dependencies stay on the 10.0.x line (patches only).
+      # A new major would force every consuming app onto it, replacing the versions its framework ships.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
       # Verify 33+ fails the build unless a paid sponsorship is declared.
       - dependency-name: "Verify*"
         versions: [">= 33.0.0"]
