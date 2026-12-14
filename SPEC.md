@@ -2240,13 +2240,18 @@ El original no tiene estos tres servicios: la fuente es la documentación oficia
 - A100: el ejemplo del manual escribe `<decription>`; el WSDL, `description` (se acepta la del WSDL y, si falta, la del manual). Su ejemplo pide `SUPA.TIPO_TELEFONO` y responde `SUPA.E_PROVINCIA`: está copiado de otra consulta. `attributeList` es 0..* en el WSDL aunque el manual diga 1..1.
 - Los ejemplos XML de los manuales están cortados por saltos de página (etiquetas partidas o faltantes); las respuestas de prueba son esos ejemplos reparados y completados con los campos del WSDL que no traen.
 
+**Confirmado en homologación (2026-12-12):**
+- El certificado de homologación se asocia a A4, A10 y A100 y los tres responden (tests de integración y una sonda manual).
+- Persona inexistente: A5, A4 y A10 responden HTTP 500 con el fault `No existe persona con ese Id`, que la heurística "no existe" convierte en `null`.
+- A4 tiene otro fault para algunos CUIT de prueba: `No es posible calcular el id AT`. No es "no existe", así que se lanza como `ArcaSoapFaultException` (correcto: no hay forma de distinguirlo de un error del servicio).
+- A100 con un `collectionName` inválido responde un fault (`ParameterDefinition no encontrada en PUC_PARAM.DICCIONARIO_PARAMETROS - <nombre>`), nunca una colección vacía; se lanza.
+- Tamaño de las colecciones grandes: `PUC_PARAM.T_CALLE` ≈ 1 MB y 2433 filas; `PUC_PARAM.T_LOCALIDAD` ≈ 4,5 MB y 11 377 filas. Entran en una respuesta con la configuración por defecto.
+- A10 no devuelve `actividad`: trae `idActividadPrincipal` y `descripcionActividadPrincipal`, como dice el WSDL.
+
 **Pendiente de confirmar en homologación:**
-- Texto del fault cuando la persona no existe en A4/A10 (el WSDL declara `SRValidationException`, vacía, y ningún manual documenta el texto): hoy se asume el mismo "no existe" de A5/A13.
 - Faults de autenticación y de CUIT fuera de `relations` en los tres servicios (se asume el mismo "No apareció CUIT en lista de relaciones" de A5/A13).
-- A100: qué pasa con un `collectionName` inválido (¿fault o colección vacía?), el tamaño de las colecciones grandes (`PUC_PARAM.T_CALLE`, `T_LOCALIDAD`) y la lista real de colecciones (la del manual tiene nombres cortados y filas sin nombre).
-- A4 `tipoRegimen`: código o descripción.
-- Que A10 no devuelva `actividad`.
-- Que el certificado de homologación pueda asociarse a cada servicio nuevo (los tests de integración los cubren con `ARCA_INTEGRATION=1`).
+- La lista real de colecciones de A100 (la del manual tiene nombres cortados y filas sin nombre).
+- A4 `tipoRegimen`: código o descripción. La persona de prueba que respondió trae `regimen` con `idRegimen` pero sin `tipoRegimen`.
 
 ---
 
@@ -2788,13 +2793,16 @@ El resultado de `RecoverAsync` y `LookupAsync` del original es una unión; aquí
 - `GetLastVoucherNumberAsync` conserva el nombre del original.
 - Omitidos por no tener equivalente con tipos: normalización de fechas ISO y fechas inválidas, `permitExists` "X", punto de venta o importes fraccionarios, claves desconocidas (`issuer`), `all: false` o `all` de otro tipo, el rechazo de `service: "wsfe"` en la ventana, `describeVoucherType(19/20/21)` (`VoucherTypeInfo` usa el enum A/B/C) y todo lo atado a `rawResponse`.
 
-**Pendiente de confirmar en homologación.** Nada de WSFEX se corrió contra ARCA todavía (`WsfexHomologationTests` está listo y solo corre con `ARCA_INTEGRATION=1` y `ARCA_EXPORT_SALES_POINT`):
+**Confirmado en homologación (2026-12-12).** `WsfexHomologationTests` pasa completo (con `ARCA_INTEGRATION=1` y `ARCA_EXPORT_SALES_POINT=1`) y una sonda manual emitió notas:
 
-- La ruta `wsfexv1` y el handshake TLS con la configuración por defecto de .NET (la lectura `GetSalesPointsAsync` del test lo prueba).
-- Cómo informa ARCA `Permiso_existente` en servicios al consultar el comprobante: una diferencia con lo enviado daría `Conflict` al recuperar.
-- El eco de `Cmps_asoc` y `Permiso_existente` de una nota, de los que depende el `Conflict` en la recuperación de una nota.
-- El código de unidad (`Unit`) y el país de las líneas de ejemplo y de los tests (7 y 203): hay que confirmarlos con `GetUnitsAsync` y `GetCountriesAsync` del entorno.
-- La cotización de homologación: el test de emisión toma la de `GetExchangeRateAsync("DOL")` porque ARCA compara la enviada con la suya.
+- La ruta `wsfexv1` y el handshake TLS con la configuración por defecto de .NET funcionan.
+- Homologación no tiene puntos de venta registrados (`FEXGetPARAM_PtoVenta` y `FEParamGetPtosVenta` devuelven listas vacías) y aun así autoriza con el punto de venta 1.
+- Factura E de servicios y de bienes (`FOB`): autoriza, `RecoverExportAsync` con la misma clave devuelve el mismo CAE y `LookupExportAsync` la encuentra. El eco de `Permiso_existente` en servicios no produce `Conflict`.
+- Nota de crédito E total (`All = true`) sobre una factura de servicios y otra de bienes: autoriza y su recuperación devuelve `Authorized`, así que el eco de `Cmps_asoc` y `Permiso_existente` de las notas coincide con lo enviado.
+- La unidad 7 y el país 203 de los ejemplos y los tests son válidos (ARCA autoriza los comprobantes que los usan).
+- La cotización de `GetExchangeRateAsync("DOL")` es aceptada en la factura; las notas de servicios heredan la del original (regla 2053) y el SDK rechaza una explícita antes de llamar a ARCA.
+
+**Pendiente de confirmar en homologación:** la nota de débito E y la nota de crédito parcial (`Items`) no se emitieron todavía.
 
 ## Dudas (Parte 5)
 
