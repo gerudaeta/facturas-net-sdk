@@ -1,0 +1,46 @@
+name: Reporte de error
+description: Algo del SDK o de la CLI no funciona como se espera.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Las vulnerabilidades no se reportan acá: seguí SECURITY.md.
+        No pegues certificados, claves privadas, tokens, signs ni CUITs reales.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Facturas.Net
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Ambiente de ARCA
+      options:
+        - Homologación
+        - Producción
+        - No aplica
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Qué pasó y qué esperabas
+      description: Incluí el resultado obtenido (Authorized, Rejected, Indeterminate, Conflict) o la excepción con su código.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Cómo reproducirlo
+      description: Código mínimo o comando de la CLI.
+      render: csharp
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: .NET y sistema operativo
+      placeholder: .NET 10.0.1 en Ubuntu 24.04

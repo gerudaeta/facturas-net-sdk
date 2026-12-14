@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Reportar una vulnerabilidad
+    url: https://github.com/gerudaeta/facturas-net-sdk/security/advisories/new
+    about: Reportala en privado, no en un issue público.
