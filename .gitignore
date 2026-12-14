@@ -1,6 +1,8 @@
 reference/
 bin/
 obj/
+TestResults/
+.atl/
 .DS_Store
 
 # Verify snapshots pending review
