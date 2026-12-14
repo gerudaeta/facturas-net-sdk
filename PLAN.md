@@ -140,7 +140,7 @@ Desde acá solo importan los **puntos de sincronización**:
 - [x] Emisión con idempotencia: `IssueAsync(ExportIssueRequest)` con lock por emisor, id de request, reserva, repetición y colisión de id; `RecoverExportAsync`, `LookupExportAsync` y el enrutado de `LastAuthorizedAsync` para 19/20/21.
 - [x] Notas E: `IssueCreditNoteAsync` e `IssueDebitNoteAsync` de exportación y sus vistas previas.
 - [x] Ejemplo `examples/ExportInvoice`, tests de homologación gated (`WsfexHomologationTests`, con `ARCA_EXPORT_SALES_POINT`), README, CHANGELOG y SPEC.
-- [ ] Correr los tests de homologación de WSFEX con credenciales reales y resolver los puntos de "Pendiente de confirmar en homologación" de `SPEC.md`.
+- [x] Correr los tests de homologación de WSFEX con credenciales reales y resolver los puntos de "Pendiente de confirmar en homologación" de `SPEC.md` (2026-12-12; quedan la nota de débito E y la nota de crédito parcial).
 
 ---
 
