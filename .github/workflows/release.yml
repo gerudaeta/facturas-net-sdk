@@ -69,12 +69,23 @@ jobs:
         run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+      # The notes are the version's CHANGELOG section; a version without one (a prerelease) gets the generated PR list.
       - name: Create GitHub Release
         run: |
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            found
+          ' CHANGELOG.md > release-notes.md
+          if [[ -n "$(tr -d '[:space:]' < release-notes.md)" ]]; then
+            NOTES=(--notes-file release-notes.md)
+          else
+            NOTES=(--generate-notes)
+          fi
           PRERELEASE=()
           if [[ "$VERSION" == *-* ]]; then PRERELEASE=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
-            --verify-tag --generate-notes --title "$GITHUB_REF_NAME" "${PRERELEASE[@]}"
+            --verify-tag --title "$GITHUB_REF_NAME" "${NOTES[@]}" "${PRERELEASE[@]}"
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Notify site repository
