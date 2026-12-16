@@ -3,6 +3,7 @@ bin/
 obj/
 TestResults/
 .atl/
+odd/
 .DS_Store
 
 # Verify snapshots pending review
