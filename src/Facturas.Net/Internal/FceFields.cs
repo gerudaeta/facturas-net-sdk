@@ -174,6 +174,8 @@ internal static class FceFields
         {
             throw ValidationErrors.Bad("fce.reference");
         }
+
+        ValidationErrors.AssertXmlText(fce.Reference, "fce.reference");
     }
 
     private static bool IsCbu(string value) => value.Length == CbuDigits && value.All(char.IsAsciiDigit);
