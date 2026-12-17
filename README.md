@@ -14,7 +14,7 @@ SDK de .NET 10 para facturación electrónica de ARCA (ex AFIP): autenticación 
 
 ## Estado
 
-La versión publicada es la que muestra el badge de NuGet (hoy, 0.2.0). El proyecto sigue el versionado semántico: antes de la 1.0, la API puede cambiar entre versiones menores, y cada cambio incompatible se marca en el [CHANGELOG](https://github.com/gerudaeta/facturas-net-sdk/blob/main/CHANGELOG.md). El badge de CI muestra el último build de `main`, que compila y prueba en Linux, Windows y macOS.
+La versión publicada es la que muestra el badge de NuGet (hoy, 1.0.0). Es la primera versión estable: el proyecto sigue el versionado semántico, así que un cambio incompatible en la API pública solo sale en una nueva versión mayor y se marca en el [CHANGELOG](https://github.com/gerudaeta/facturas-net-sdk/blob/main/CHANGELOG.md). El badge de CI muestra el último build de `main`, que compila y prueba en Linux, Windows y macOS.
 
 Probado contra la homologación de ARCA:
 
@@ -27,7 +27,7 @@ Probado contra la homologación de ARCA:
 | Padrón | Tablas de parámetros (A100) |
 | TLS | Conexión a homologación y producción desde macOS y Linux (OpenSSL 3), sin TLS legacy |
 
-La firma SHA-256 del login todavía no salió en un release y no se probó en producción.
+En producción, WSAA aceptó un login firmado con SHA-256.
 
 ## Instalación
 

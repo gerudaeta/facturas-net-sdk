@@ -47,7 +47,7 @@ La landing y las docs se construyen en su propio repo, con su propio `CLAUDE.md`
 Desde acá solo importan los **puntos de sincronización**:
 - [x] Fase 1: workflow `release.yml` que, al publicar un tag `v*`, empaqueta a NuGet y envía un `repository_dispatch` (`sdk-released`) a `facturas-net-landing`.
 - [x] Fase 5: primer `0.1.0-alpha` en NuGet → el sitio deja de mostrar "API en diseño".
-- [ ] Fase 12: docs completas en el sitio.
+- [x] Fase 12: docs completas en el sitio.
 
 ---
 
@@ -129,8 +129,8 @@ Desde acá solo importan los **puntos de sincronización**:
 ## Fase 12 — DI, ejemplos, integración y release
 - [x] `services.AddArcaClient(...)` (nombre fijado en `CLAUDE.md`) con `IHttpClientFactory`, `IOptions` validado al inicio y **sin** handler de reintentos: todo SOAP es POST y la emisión nunca se reintenta sola.
 - [x] `examples/`: factura C de monotributo, factura A/B de RI, NC parcial, ND, FCE, recover tras un timeout y padrón.
-- [x] Tests de integración contra homologación (gated con `ARCA_INTEGRATION=1` y credenciales de testing; pendiente correrlos con tu certificado).
-- [ ] Publicar el release que dispara la actualización del sitio (ver `facturas-net-landing/PLAN.md`): requiere push/tag, a tu cargo.
+- [x] Tests de integración contra homologación (gated con `ARCA_INTEGRATION=1` y credenciales de testing; corridos con el certificado de homologación el 2026-12-16 y 2026-12-17).
+- [x] Publicar el release que dispara la actualización del sitio (ver `facturas-net-landing/PLAN.md`): requiere push/tag, a tu cargo.
 - [x] README en castellano, XML docs, `CHANGELOG` y paquetes NuGet (`Facturas.Net`, `Facturas.Net.Extensions.DependencyInjection` y `Facturas.Net.Cli`), versión 0.0.1.
 
 ## Fase 13 — WSFEX (exportación)
