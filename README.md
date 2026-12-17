@@ -1,10 +1,41 @@
 # Facturas.Net
 
+[![NuGet](https://img.shields.io/nuget/v/Facturas.Net?label=NuGet&logo=nuget)](https://www.nuget.org/packages/Facturas.Net)
+[![Descargas](https://img.shields.io/nuget/dt/Facturas.Net?label=descargas)](https://www.nuget.org/packages/Facturas.Net)
+[![CI](https://github.com/gerudaeta/facturas-net-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gerudaeta/facturas-net-sdk/actions/workflows/ci.yml)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Licencia](https://img.shields.io/github/license/gerudaeta/facturas-net-sdk?label=licencia)](https://github.com/gerudaeta/facturas-net-sdk/blob/main/LICENSE)
+
+**[Sitio y documentación](https://facturas-net-landing.vercel.app)** · **[NuGet](https://www.nuget.org/packages/Facturas.Net)** · **[Cambios](https://github.com/gerudaeta/facturas-net-sdk/blob/main/CHANGELOG.md)** · **[Releases](https://github.com/gerudaeta/facturas-net-sdk/releases)**
+
 SDK de .NET 10 para facturación electrónica de ARCA (ex AFIP): autenticación WSAA, WSFEv1, WSMTXCA, WSFEX (facturas y notas de exportación), padrón A4, A5, A10, A13 y A100, notas de crédito y de débito (también por período), tributos, FCE MiPyME, código QR y una CLI de puesta en marcha.
 
 > **Aviso:** este proyecto **no es oficial** y no está afiliado, respaldado ni patrocinado por ARCA. Licenciado bajo Apache-2.0: ver `LICENSE` y `NOTICE`.
 
+## Estado
+
+La versión publicada es la que muestra el badge de NuGet (hoy, 0.2.0). El proyecto sigue el versionado semántico: antes de la 1.0, la API puede cambiar entre versiones menores, y cada cambio incompatible se marca en el [CHANGELOG](https://github.com/gerudaeta/facturas-net-sdk/blob/main/CHANGELOG.md). El badge de CI muestra el último build de `main`, que compila y prueba en Linux, Windows y macOS.
+
+Probado contra la homologación de ARCA:
+
+| Servicio | Qué se verificó |
+| --- | --- |
+| WSAA | Login con firma CMS SHA-256 |
+| WSFEv1 | Facturas A y C, FCE MiPyME A, notas de crédito y de débito, y nota de crédito por período |
+| WSMTXCA | Factura B con detalle de ítems |
+| WSFEX | Factura E de servicios, nota de débito E y nota de crédito E parcial |
+| Padrón | Tablas de parámetros (A100) |
+| TLS | Conexión a homologación y producción desde macOS y Linux (OpenSSL 3), sin TLS legacy |
+
+La firma SHA-256 del login todavía no salió en un release y no se probó en producción.
+
 ## Instalación
+
+| Paquete | NuGet | Uso |
+| --- | --- | --- |
+| `Facturas.Net` | [![NuGet](https://img.shields.io/nuget/v/Facturas.Net?label=)](https://www.nuget.org/packages/Facturas.Net) | El núcleo: cliente, dominio, cálculo y servicios de ARCA |
+| `Facturas.Net.Extensions.DependencyInjection` | [![NuGet](https://img.shields.io/nuget/v/Facturas.Net.Extensions.DependencyInjection?label=)](https://www.nuget.org/packages/Facturas.Net.Extensions.DependencyInjection) | Registro con `AddArcaClient()` |
+| `Facturas.Net.Cli` | [![NuGet](https://img.shields.io/nuget/v/Facturas.Net.Cli?label=)](https://www.nuget.org/packages/Facturas.Net.Cli) | Herramienta global `facturas-net` |
 
 ```bash
 dotnet add package Facturas.Net
@@ -107,20 +138,21 @@ builder.Services.AddOpenTelemetry()
 
 | Guía | Contenido |
 | --- | --- |
-| [Introducción](https://facturas-net-site.vercel.app/docs/) | Qué cubre el SDK y en qué estado está |
-| [Primeros pasos](https://facturas-net-site.vercel.app/docs/primeros-pasos/) | Certificado, variables y primera factura en homologación |
-| [Configuración](https://facturas-net-site.vercel.app/docs/configuracion/) | `ArcaOptions`, variables `ARCA_*`, inyección de dependencias y caché de tickets |
-| [Emitir comprobantes](https://facturas-net-site.vercel.app/docs/emitir-comprobantes/) | `IssueAsync`, receptores, ítems, IVA, tributos, servicios y fechas |
-| [Resultados y errores](https://facturas-net-site.vercel.app/docs/resultados-y-errores/) | Los cuatro `IssueResult` y las excepciones |
-| [Idempotencia](https://facturas-net-site.vercel.app/docs/idempotencia/) | Claves, `RecoverAsync` y el contrato de `IIdempotencyStore` |
-| [Notas de crédito y débito](https://facturas-net-site.vercel.app/docs/notas-de-credito-y-debito/) | Notas totales, parciales y por período |
-| [FCE MiPyME](https://facturas-net-site.vercel.app/docs/fce-mipyme/) | Facturas y notas de crédito electrónicas MiPyME |
-| [Exportación](https://facturas-net-site.vercel.app/docs/exportacion/) | Facturas y notas E por WSFEX |
-| [WSMTXCA](https://facturas-net-site.vercel.app/docs/wsmtxca/) | Emisión con detalle de ítems |
-| [Consultas](https://facturas-net-site.vercel.app/docs/consultas/) | Último número, comprobantes, puntos de venta y catálogos |
-| [Padrón](https://facturas-net-site.vercel.app/docs/padron/) | Consulta A4, A5, A10, A13 y A100, y conversión a receptor |
-| [QR](https://facturas-net-site.vercel.app/docs/qr/) | El QR de cada comprobante y `ArcaQr.Build` |
-| [CLI](https://facturas-net-site.vercel.app/docs/cli/) | Comandos, opciones, códigos de salida y salida JSON |
+| [Introducción](https://facturas-net-landing.vercel.app/docs/) | Qué cubre el SDK y en qué estado está |
+| [Primeros pasos](https://facturas-net-landing.vercel.app/docs/primeros-pasos/) | Certificado, variables y primera factura en homologación |
+| [Configuración](https://facturas-net-landing.vercel.app/docs/configuracion/) | `ArcaOptions`, variables `ARCA_*`, inyección de dependencias y caché de tickets |
+| [Emitir comprobantes](https://facturas-net-landing.vercel.app/docs/emitir-comprobantes/) | `IssueAsync`, receptores, ítems, IVA, tributos, servicios y fechas |
+| [Resultados y errores](https://facturas-net-landing.vercel.app/docs/resultados-y-errores/) | Los cuatro `IssueResult` y las excepciones |
+| [Idempotencia](https://facturas-net-landing.vercel.app/docs/idempotencia/) | Claves, `RecoverAsync` y el contrato de `IIdempotencyStore` |
+| [Notas de crédito y débito](https://facturas-net-landing.vercel.app/docs/notas-de-credito-y-debito/) | Notas totales, parciales y por período |
+| [FCE MiPyME](https://facturas-net-landing.vercel.app/docs/fce-mipyme/) | Facturas y notas de crédito electrónicas MiPyME |
+| [Exportación](https://facturas-net-landing.vercel.app/docs/exportacion/) | Facturas y notas E por WSFEX |
+| [WSMTXCA](https://facturas-net-landing.vercel.app/docs/wsmtxca/) | Emisión con detalle de ítems |
+| [Consultas](https://facturas-net-landing.vercel.app/docs/consultas/) | Último número, comprobantes, puntos de venta y catálogos |
+| [Padrón](https://facturas-net-landing.vercel.app/docs/padron/) | Consulta A4, A5, A10, A13 y A100, y conversión a receptor |
+| [QR](https://facturas-net-landing.vercel.app/docs/qr/) | El QR de cada comprobante y `ArcaQr.Build` |
+| [Observabilidad](https://facturas-net-landing.vercel.app/docs/observabilidad/) | Trazas, métricas y logs con OpenTelemetry |
+| [CLI](https://facturas-net-landing.vercel.app/docs/cli/) | Comandos, opciones, códigos de salida y salida JSON |
 
 ## Ejemplos
 
