@@ -2,6 +2,9 @@ using Facturas.Net.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
+// Todas las clases emiten en el mismo punto de venta real, cada una con su store: en paralelo se sacarían el número entre ellas.
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
+
 namespace Facturas.Net.IntegrationTests;
 
 /// <summary>
