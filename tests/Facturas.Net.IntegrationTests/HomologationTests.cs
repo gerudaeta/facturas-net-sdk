@@ -65,6 +65,31 @@ public class HomologationTests
     }
 
     [Fact]
+    public async Task TwoInvoicesCAtOnceWithoutAKey_GetDifferentNumbersAndCaes()
+    {
+        using var provider = HomologationFixture.Require();
+        var salesPoint = HomologationFixture.RequireSalesPoint();
+        var client = provider.GetRequiredService<ArcaClient>();
+        var request = new IssueRequest
+        {
+            Issuer = IssuerCondition.Monotributo,
+            SalesPoint = salesPoint,
+            To = Receiver.FinalConsumer(),
+            Items = [LineItem.Plain(SmallAmount)],
+        };
+
+        // Dos ventas idénticas a la vez: sin el lock, las dos leen el mismo número y ARCA rechaza una (10016).
+        var results = await Task.WhenAll(
+            client.IssueAsync(request, cancellationToken: TestContext.Current.CancellationToken),
+            client.IssueAsync(request, cancellationToken: TestContext.Current.CancellationToken));
+
+        var first = Assert.IsType<IssueResult.Authorized>(results[0]);
+        var second = Assert.IsType<IssueResult.Authorized>(results[1]);
+        Assert.NotEqual(first.Voucher.Coordinates.Number, second.Voucher.Coordinates.Number);
+        Assert.NotEqual(first.Voucher.Cae, second.Voucher.Cae);
+    }
+
+    [Fact]
     public async Task Padron_FindsTheIssuersOwnTaxId()
     {
         using var provider = HomologationFixture.Require();
