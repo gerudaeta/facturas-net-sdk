@@ -14,7 +14,7 @@ SDK de .NET 10 para facturación electrónica de ARCA (ex AFIP): autenticación 
 
 ## Estado
 
-La versión publicada es la que muestra el badge de NuGet (hoy, 1.0.0). Es la primera versión estable: el proyecto sigue el versionado semántico, así que un cambio incompatible en la API pública solo sale en una nueva versión mayor y se marca en el [CHANGELOG](https://github.com/gerudaeta/facturas-net-sdk/blob/main/CHANGELOG.md). El badge de CI muestra el último build de `main`, que compila y prueba en Linux, Windows y macOS.
+La versión publicada es la que muestra el badge de NuGet (hoy, 1.0.1). Es estable desde la 1.0.0: el proyecto sigue el versionado semántico, así que un cambio incompatible en la API pública solo sale en una nueva versión mayor y se marca en el [CHANGELOG](https://github.com/gerudaeta/facturas-net-sdk/blob/main/CHANGELOG.md). El badge de CI muestra el último build de `main`, que compila y prueba en Linux, Windows y macOS.
 
 Probado contra la homologación de ARCA:
 
@@ -83,7 +83,7 @@ Con inyección de dependencias, `services.AddArcaClient();` lee las variables `A
 - **El dinero va en centavos.** Todo importe de la API pública es un `long`: `150_000` es ARS 1.500,00.
 - **Los resultados fiscales se devuelven, no se lanzan.** Los errores de entrada o de configuración (`ArcaValidationException`, `ArcaConfigurationException`) se lanzan **antes** de cualquier llamada que escriba en ARCA.
 - **El entorno es obligatorio.** `ArcaEnvironment.Test` apunta a homologación y `ArcaEnvironment.Production` a producción; no hay valor por defecto.
-- **Idempotencia.** El SDK define solo la interfaz `IIdempotencyStore` y trae `InMemoryIdempotencyStore` para pruebas. Con una clave, un resultado `Indeterminate` se concilia sin reenviar:
+- **Idempotencia.** El SDK define solo la interfaz `IIdempotencyStore` y trae `InMemoryIdempotencyStore` para pruebas. Sin clave ni store, las emisiones simultáneas se ordenan solo dentro del proceso; si varios procesos emiten desde el mismo punto de venta, usá una clave y un store compartido. Con una clave, un resultado `Indeterminate` se concilia sin reenviar:
 
   ```csharp
   var client = new ArcaClient(http, options, store: new InMemoryIdempotencyStore());
