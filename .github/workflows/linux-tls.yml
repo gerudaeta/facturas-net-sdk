@@ -1,0 +1,27 @@
+name: linux-tls
+
+# Checks the TLS handshake with ARCA's WSFE servers on Linux (OpenSSL). FEDummy needs no credentials, so no secrets are used.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/linux-tls.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  fedummy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ARCA_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: openssl version
+      - run: dotnet build tests/Facturas.Net.IntegrationTests -c Release
+      # Homologation and production endpoints, with the default .NET TLS settings.
+      - run: dotnet test tests/Facturas.Net.IntegrationTests -c Release --no-build -- --filter-class Facturas.Net.IntegrationTests.WsfeServerStatusTests
