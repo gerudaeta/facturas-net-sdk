@@ -4,11 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-17
+
+First stable release. From here on, a breaking change to the public API only ships in a new major version.
 
 ### Changed
 
-- The WSAA login ticket request is now signed with a SHA-256 digest instead of SHA-1. ARCA homologation accepts it.
+- The WSAA login ticket request is now signed with a SHA-256 digest instead of SHA-1. ARCA homologation and production both accept it.
 
 ## [0.2.0] - 2026-12-15
 
