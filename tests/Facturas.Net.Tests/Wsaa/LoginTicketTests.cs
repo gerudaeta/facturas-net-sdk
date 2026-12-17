@@ -11,7 +11,7 @@ namespace Facturas.Net.Tests.Wsaa;
 
 public class LoginTicketTests
 {
-    private const string Sha1Oid = "1.3.14.3.2.26";
+    private const string Sha256Oid = "2.16.840.1.101.3.4.2.1";
     private const string SigningTimeOid = "1.2.840.113549.1.9.5";
 
     private static string Template(string uniqueId, string generation, string expiration, string service) =>
@@ -87,7 +87,7 @@ public class LoginTicketTests
         cms.CheckSignature(verifySignatureOnly: true);
         cms.SignerInfos.Count.Should().Be(1);
         var signer = cms.SignerInfos[0];
-        signer.DigestAlgorithm.Value.Should().Be(Sha1Oid);
+        signer.DigestAlgorithm.Value.Should().Be(Sha256Oid);
         var signingTime = signer.SignedAttributes.Cast<CryptographicAttributeObject>()
             .Single(a => a.Oid.Value == SigningTimeOid).Values[0];
         new Pkcs9SigningTime(signingTime.RawData).SigningTime.Should().Be(time.GetUtcNow().UtcDateTime);

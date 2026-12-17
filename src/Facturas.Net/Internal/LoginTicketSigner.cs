@@ -8,8 +8,8 @@ namespace Facturas.Net.Internal;
 /// <summary>Firma el TRA como CMS (PKCS#7 SignedData) con contenido embebido, como el SDK original.</summary>
 internal static class LoginTicketSigner
 {
-    // ponytail: SHA-1 igual que el original; pasar a SHA-256 queda pendiente de prueba en homologación (decisión D4).
-    private const string DigestAlgorithmOid = "1.3.14.3.2.26";
+    // SHA-256 (decisión D4): WSAA de homologación lo acepta (2026-12-17); el original firma con SHA-1.
+    private const string DigestAlgorithmOid = "2.16.840.1.101.3.4.2.1";
 
     /// <summary>Firma el TRA y devuelve el CMS en Base64 sin saltos de línea.</summary>
     /// <param name="loginTicketRequest">XML del TRA.</param>
