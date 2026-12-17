@@ -6,8 +6,8 @@ Criterio general de "hecho": build sin warnings, tests verdes, commit y checkbox
 ## Antes de empezar (una vez, a mano)
 - [ ] Clonar los dos repos como carpetas hermanas: `~/dev/facturas-net` (SDK) y `~/dev/facturas-net-landing` (sitio).
 - [x] Copiar a la raíz `CLAUDE.md` y `PLAN.md`.
-- [ ] Reservar el ID `Facturas.Net` en NuGet (subir un 0.0.1-alpha vacío o crear la cuenta/organización) y, si querés, un dominio (por ej. `facturas-net.dev`).
-- [ ] Tener a mano un certificado de **homologación** (WSASS) para los tests de integración.
+- [x] Reservar el ID `Facturas.Net` en NuGet (subir un 0.0.1-alpha vacío o crear la cuenta/organización) y, si querés, un dominio (por ej. `facturas-net.dev`).
+- [x] Tener a mano un certificado de **homologación** (WSASS) para los tests de integración.
 
 > Prompt de arranque (primera sesión): *"Leé CLAUDE.md y PLAN.md completos. Confirmá en 10 líneas cómo entendiste el alcance, la estructura y las reglas, y listá dudas bloqueantes. Después arrancá la Fase 0."*
 
@@ -46,7 +46,7 @@ Objetivo: convertir el SDK de TypeScript en una especificación verificable ante
 La landing y las docs se construyen en su propio repo, con su propio `CLAUDE.md` y `PLAN.md`.
 Desde acá solo importan los **puntos de sincronización**:
 - [x] Fase 1: workflow `release.yml` que, al publicar un tag `v*`, empaqueta a NuGet y envía un `repository_dispatch` (`sdk-released`) a `facturas-net-landing`.
-- [ ] Fase 5: primer `0.1.0-alpha` en NuGet → el sitio deja de mostrar "API en diseño".
+- [x] Fase 5: primer `0.1.0-alpha` en NuGet → el sitio deja de mostrar "API en diseño".
 - [ ] Fase 12: docs completas en el sitio.
 
 ---
