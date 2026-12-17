@@ -28,7 +28,7 @@ internal sealed class MtxcaFixture : IDisposable
             },
             Time,
             loggerFactory: null,
-            tokenCache: null,
+            tokenCache: new InMemoryTokenCache(),
             store: Store,
             localState: new InMemoryIdempotencyStore(Time));
         Arca.SetLast(SalesPoint, InvoiceA, 8);

@@ -32,7 +32,7 @@ internal sealed class WsfexFixture : IDisposable
             },
             Time,
             loggerFactory: loggerFactory,
-            tokenCache: null,
+            tokenCache: new InMemoryTokenCache(),
             store: Store,
             localState: new InMemoryIdempotencyStore(Time));
     }

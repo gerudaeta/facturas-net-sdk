@@ -29,7 +29,7 @@ internal sealed class IssueFixture : IDisposable
             PrivateKeyPem = FakeArca.Certificate.PrivateKeyPem,
         };
         _local = new InMemoryIdempotencyStore(Time);
-        Client = new ArcaClient(_http, _options, Time, loggerFactory, tokenCache: null, store: Store, localState: _local);
+        Client = new ArcaClient(_http, _options, Time, loggerFactory, tokenCache: new InMemoryTokenCache(), store: Store, localState: _local);
         Arca.SetLast(SalesPoint, InvoiceC, 76);
     }
 
@@ -46,10 +46,10 @@ internal sealed class IssueFixture : IDisposable
         new(_http, new ArcaOptions { TaxId = taxId, Environment = ArcaEnvironment.Test, CertificatePem = _options.CertificatePem, PrivateKeyPem = _options.PrivateKeyPem }, Time, store: Store);
 
     /// <summary>Otro cliente del mismo emisor en el mismo proceso: sin store, con el estado en proceso de este fixture.</summary>
-    public ArcaClient Peer() => new(_http, _options, Time, null, tokenCache: null, store: null, localState: _local);
+    public ArcaClient Peer() => new(_http, _options, Time, null, tokenCache: new InMemoryTokenCache(), store: null, localState: _local);
 
     /// <summary>Un cliente que representa a otro proceso: mismo emisor y mismo ARCA, pero sin store y con su propio estado en proceso (no comparte lock).</summary>
-    public ArcaClient Stranger() => new(_http, _options, Time, null, tokenCache: null, store: null, localState: new InMemoryIdempotencyStore(Time));
+    public ArcaClient Stranger() => new(_http, _options, Time, null, tokenCache: new InMemoryTokenCache(), store: null, localState: new InMemoryIdempotencyStore(Time));
 
     /// <summary>Factura C a consumidor final, sin fecha (hoy).</summary>
     public static IssueRequest Request(long amount = 10_000, DateOnly? date = null) => new()
