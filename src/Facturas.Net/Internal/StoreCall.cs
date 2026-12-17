@@ -37,6 +37,12 @@ internal static partial class StoreCall
         }
     }
 
+    // Locks de numeración y marcador de ids de WSFEX cuando no hay store: son de todo el proceso, claveados por ambiente y emisor igual que en un store,
+    // para que dos clientes del mismo emisor se serialicen y tomen ids y números distintos. La instancia compartida usa el reloj del sistema: no puede
+    // depender del TimeProvider de un cliente, y ese reloj solo gobierna el tiempo máximo de espera de un lock. Los motores reciben otra instancia
+    // (`local`) solo en los tests, para aislar su estado.
+    internal static readonly InMemoryIdempotencyStore ProcessLocal = new();
+
     /// <summary>
     /// Toma el lock de <paramref name="key"/> y ejecuta <paramref name="action"/>. Solo se envuelven las fallas de la propia adquisición:
     /// lo que lanza la acción (el trabajo de emisión) llega al llamador tal cual, y la cancelación y <see cref="ArcaLockTimeoutException"/> antes de que

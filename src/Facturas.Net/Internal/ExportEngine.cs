@@ -28,12 +28,7 @@ internal sealed partial class ExportEngine(WsfexClient wsfex, IIdempotencyStore?
     private const string NumberHeldReason = "Another request holds this voucher number";
     private const string ApprovedResult = "A";
 
-    // Lock y marcador de ids sin store: son de todo el proceso (como los mapas de módulo del original), claveados por ambiente y emisor igual que en un
-    // store, para que dos clientes del mismo emisor se serialicen y tomen ids y números distintos. La instancia compartida usa el reloj del sistema: no puede
-    // depender del TimeProvider de un cliente, y ese reloj solo gobierna el tiempo máximo de espera de un lock. `local` es una costura interna para que los
-    // tests aíslen su estado; en producción nunca se pasa.
-    private static readonly InMemoryIdempotencyStore _shared = new();
-    private readonly IIdempotencyStore _local = local ?? _shared;
+    private readonly IIdempotencyStore _local = local ?? StoreCall.ProcessLocal;
 
     /// <summary>Tipos de comprobante que se autorizan por WSFEX: factura, nota de débito y nota de crédito E.</summary>
     internal static bool IsExportType(int voucherType) =>

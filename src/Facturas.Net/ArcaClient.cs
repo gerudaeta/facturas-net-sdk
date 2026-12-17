@@ -57,7 +57,7 @@ public sealed class ArcaClient
         Wsmtxca = new WsmtxcaClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<WsmtxcaClient>());
         Wsfex = new WsfexClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<WsfexClient>());
         Padron = new PadronClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<PadronClient>());
-        _engine = new IssueEngine(Wsfe, Wsmtxca, store, options.Environment!.Value, options.TaxId, _timeProvider, loggerFactory.CreateLogger<IssueEngine>());
+        _engine = new IssueEngine(Wsfe, Wsmtxca, store, options.Environment!.Value, options.TaxId, _timeProvider, loggerFactory.CreateLogger<IssueEngine>(), localState);
         _export = new ExportEngine(Wsfex, store, options.Environment!.Value, options.TaxId, _timeProvider, loggerFactory.CreateLogger<ExportEngine>(), localState);
     }
 
@@ -128,7 +128,8 @@ public sealed class ArcaClient
     /// Emite un comprobante por WSFE. Valida y deriva el comprobante antes de cualquier llamada que escriba en ARCA, lee el siguiente número,
     /// envía <c>FECAESolicitar</c> una sola vez (salvo un único reenvío tras un ticket rechazado) y, si la respuesta no es concluyente, la
     /// reconcilia consultando el número. Con <see cref="IssueOptions.IdempotencyKey"/> reserva el número en el store antes de enviar, así que
-    /// repetir la llamada con la misma clave y el mismo pedido nunca autoriza dos veces.
+    /// repetir la llamada con la misma clave y el mismo pedido nunca autoriza dos veces. Sin clave no hay reserva: las emisiones simultáneas del mismo
+    /// punto de venta y tipo se serializan con el lock del store o, si no hay store, solo dentro del proceso.
     /// </summary>
     /// <param name="request">Pedido de emisión.</param>
     /// <param name="options">Opciones; por defecto, sin clave.</param>
