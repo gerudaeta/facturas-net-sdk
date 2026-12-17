@@ -5,8 +5,8 @@ Facturas.Net (repo `facturas-net-sdk`) es un SDK .NET 10 de facturación electr�
 No nombres el proyecto original ni su documentación en ningún archivo, commit ni PR.
 
 La referencia es el **comportamiento** del SDK original, no su código: API idiomática de C#, la misma semántica.
-Ante una duda sobre el comportamiento, la respuesta está en el código fuente de `packages/arca` del repo original
-(clonarlo en `./reference/upstream`, sin commitearlo) y en `SPEC.md`. No inventes reglas fiscales: si el original
+Ante una duda sobre el comportamiento, la respuesta está en el código fuente del SDK original
+(clonado en `./reference/`, sin commitearlo) y en `SPEC.md` (local, no se commitea). No inventes reglas fiscales: si el original
 no lo cubre y no está en la documentación oficial de ARCA, preguntá.
 
 ## Alcance (decidido)
