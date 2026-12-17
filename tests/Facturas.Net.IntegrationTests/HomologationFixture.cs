@@ -14,6 +14,10 @@ internal static class HomologationFixture
     internal const string SalesPointVariable = "ARCA_SALES_POINT";
     // Solo de los tests: el punto de venta de exportación (WSFEX) es distinto del de WSFE.
     internal const string ExportSalesPointVariable = "ARCA_EXPORT_SALES_POINT";
+    // Solo de los tests: CUIT de un receptor responsable inscripto para las facturas A y FCE.
+    internal const string ReceiverTaxIdVariable = "ARCA_RECEIVER_TAX_ID";
+    // Solo de los tests: CBU de 22 dígitos para la FCE. Es un dato financiero: nunca va a un archivo ni a un log.
+    internal const string FceCbuVariable = "ARCA_FCE_CBU";
     private const string IntegrationVariable = "ARCA_INTEGRATION";
     private const string Enabled = "1";
     private const string TestEnvironment = "test";
@@ -51,6 +55,19 @@ internal static class HomologationFixture
     {
         Assert.SkipUnless(int.TryParse(Get(ExportSalesPointVariable), out _), $"Set {ExportSalesPointVariable} (a homologacion export sales point) to run.");
         return int.Parse(Get(ExportSalesPointVariable)!, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    internal static long RequireReceiverTaxId()
+    {
+        Assert.SkipUnless(long.TryParse(Get(ReceiverTaxIdVariable), out _), $"Set {ReceiverTaxIdVariable} (a registered-taxpayer CUIT) to run.");
+        return long.Parse(Get(ReceiverTaxIdVariable)!, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    internal static string RequireFceCbu()
+    {
+        var cbu = Get(FceCbuVariable);
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(cbu), $"Set {FceCbuVariable} (a 22-digit CBU) to run.");
+        return cbu;
     }
 
     private static string? Get(string name) => Environment.GetEnvironmentVariable(name);
