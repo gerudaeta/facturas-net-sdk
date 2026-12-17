@@ -8,3 +8,7 @@ odd/
 
 # Verify snapshots pending review
 *.received.*
+
+# Local working notes, never published
+SPEC.md
+PLAN.md
