@@ -90,6 +90,26 @@ public class WsaaClientTests
         (await harness.Cache.GetAsync(harness.CacheKey("wsfe"), TestContext.Current.CancellationToken)).Should().Be(first);
     }
 
+    [Fact]
+    public async Task GetTicketAsync_KeepsTheCredentialsReadAtConstruction_WhenTheOptionsObjectChangesLater()
+    {
+        var handler = FakeHttpHandler.Returning(LoginResponse());
+        var harness = new Harness(handler);
+        using var other = new TestCertificate();
+        harness.Options.CertificatePem = other.CertificatePem;
+        harness.Options.PrivateKeyPem = other.PrivateKeyPem;
+
+        await harness.Client.GetTicketAsync(ArcaService.Wsfe, cancellationToken: TestContext.Current.CancellationToken);
+
+        var body = System.Xml.Linq.XDocument.Parse(handler.Requests.Should().ContainSingle().Subject.Body);
+        var cms = new System.Security.Cryptography.Pkcs.SignedCms();
+        cms.Decode(Convert.FromBase64String(body.Descendants().Single(e => e.Name.LocalName == "in0").Value));
+        cms.Certificates.Count.Should().Be(1);
+        cms.Certificates[0].Thumbprint.Should().Be(_sharedCertificate.Value.Thumbprint);
+        var firstKey = $"test:wsfe:{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(_sharedCertificate.Value.CertificatePem)))}";
+        (await harness.Cache.GetAsync(firstKey, TestContext.Current.CancellationToken)).Should().NotBeNull();
+    }
+
     private sealed class FailingSetCache : ITokenCache
     {
         public ValueTask<WsaaTicket?> GetAsync(string key, CancellationToken cancellationToken) => new((WsaaTicket?)null);
