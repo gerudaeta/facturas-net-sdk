@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
 using Facturas.Net.Internal;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -12,6 +15,11 @@ public sealed class ArcaClient
 {
     /// <summary>Nombre del <see cref="HttpClient"/> que se pide a la <see cref="IHttpClientFactory"/> en cada request a ARCA.</summary>
     public const string HttpClientName = "Facturas.Net";
+
+    // Cachés de tickets por defecto del proceso, por hash del certificado y la clave privada. Nunca por el certificado solo: un certificado no es secreto,
+    // y quien lo presente con otra clave no debe recibir el ticket de otro. Dos clientes que hacen su primer login en el mismo instante lo hacen dos veces.
+    // ponytail: ese primer login simultáneo no se coordina; reutilice un solo cliente o pase un ITokenCache durable.
+    private static readonly ConcurrentDictionary<string, InMemoryTokenCache> _defaultCaches = new(StringComparer.Ordinal);
 
     private readonly TimeProvider _timeProvider;
     private readonly IssueEngine _engine;
@@ -49,16 +57,25 @@ public sealed class ArcaClient
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentNullException.ThrowIfNull(options);
+        tokenCache ??= DefaultCache(options);
         _timeProvider = timeProvider ?? TimeProvider.System;
         loggerFactory ??= NullLoggerFactory.Instance;
         _logger = loggerFactory.CreateLogger<ArcaClient>();
-        var wsaa = new WsaaClient(httpClientFactory, options, tokenCache ?? new InMemoryTokenCache(), _timeProvider, loggerFactory.CreateLogger<WsaaClient>());
+        var wsaa = new WsaaClient(httpClientFactory, options, tokenCache, _timeProvider, loggerFactory.CreateLogger<WsaaClient>());
         Wsfe = new WsfeClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<WsfeClient>());
         Wsmtxca = new WsmtxcaClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<WsmtxcaClient>());
         Wsfex = new WsfexClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<WsfexClient>());
         Padron = new PadronClient(httpClientFactory, options, wsaa, _timeProvider, loggerFactory.CreateLogger<PadronClient>());
-        _engine = new IssueEngine(Wsfe, Wsmtxca, store, options.Environment!.Value, options.TaxId, _timeProvider, loggerFactory.CreateLogger<IssueEngine>());
+        _engine = new IssueEngine(Wsfe, Wsmtxca, store, options.Environment!.Value, options.TaxId, _timeProvider, loggerFactory.CreateLogger<IssueEngine>(), localState);
         _export = new ExportEngine(Wsfex, store, options.Environment!.Value, options.TaxId, _timeProvider, loggerFactory.CreateLogger<ExportEngine>(), localState);
+    }
+
+    // Valida las opciones (y las normaliza) antes de calcular la huella.
+    private static InMemoryTokenCache DefaultCache(ArcaOptions options)
+    {
+        options.Validate();
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(options.CertificatePem + "\n" + options.PrivateKeyPem)));
+        return _defaultCaches.GetOrAdd(hash, _ => new InMemoryTokenCache());
     }
 
     /// <summary>Cliente crudo de WSFEv1.</summary>
@@ -128,7 +145,8 @@ public sealed class ArcaClient
     /// Emite un comprobante por WSFE. Valida y deriva el comprobante antes de cualquier llamada que escriba en ARCA, lee el siguiente número,
     /// envía <c>FECAESolicitar</c> una sola vez (salvo un único reenvío tras un ticket rechazado) y, si la respuesta no es concluyente, la
     /// reconcilia consultando el número. Con <see cref="IssueOptions.IdempotencyKey"/> reserva el número en el store antes de enviar, así que
-    /// repetir la llamada con la misma clave y el mismo pedido nunca autoriza dos veces.
+    /// repetir la llamada con la misma clave y el mismo pedido nunca autoriza dos veces. Sin clave no hay reserva: las emisiones simultáneas del mismo
+    /// punto de venta y tipo se serializan con el lock del store o, si no hay store, solo dentro del proceso.
     /// </summary>
     /// <param name="request">Pedido de emisión.</param>
     /// <param name="options">Opciones; por defecto, sin clave.</param>

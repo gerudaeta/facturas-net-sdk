@@ -28,6 +28,8 @@ internal static class IssuanceValidation
             {
                 throw ValidationErrors.Bad("taxes.rate");
             }
+
+            ValidationErrors.AssertXmlText(tax.Description, "taxes.description");
         }
     }
 
@@ -39,6 +41,8 @@ internal static class IssuanceValidation
             {
                 throw ValidationErrors.Bad("optionalFields");
             }
+
+            ValidationErrors.AssertXmlText(field.Value, "optionalFields.value");
         }
     }
 

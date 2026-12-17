@@ -27,7 +27,10 @@ internal sealed class MtxcaFixture : IDisposable
                 PrivateKeyPem = FakeArca.Certificate.PrivateKeyPem,
             },
             Time,
-            store: Store);
+            loggerFactory: null,
+            tokenCache: new InMemoryTokenCache(),
+            store: Store,
+            localState: new InMemoryIdempotencyStore(Time));
         Arca.SetLast(SalesPoint, InvoiceA, 8);
     }
 

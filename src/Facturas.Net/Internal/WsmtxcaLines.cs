@@ -220,6 +220,7 @@ internal static class WsmtxcaLines
             throw ValidationErrors.InvalidValue($"{path}.description", "a non-empty description");
         }
 
+        ValidationErrors.AssertXmlText(item.Description, $"{path}.description");
         if (item.Quantity is not > 0)
         {
             throw ValidationErrors.InvalidValue($"{path}.quantity", "a positive quantity");
@@ -239,6 +240,9 @@ internal static class WsmtxcaLines
         {
             throw ValidationErrors.InvalidValue($"{path}.code", "at most 50 characters");
         }
+
+        ValidationErrors.AssertXmlText(item.Code, $"{path}.code");
+        ValidationErrors.AssertXmlText(item.MatrixCode, $"{path}.matrixCode");
 
         if (item.MatrixCode is not null && string.IsNullOrWhiteSpace(item.MatrixCode))
         {

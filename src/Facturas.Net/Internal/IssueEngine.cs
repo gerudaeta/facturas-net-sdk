@@ -34,7 +34,7 @@ internal sealed record IssueContext(DerivedInvoice Prepared, WsfeVoucher Voucher
 /// Motor de emisión de WSFE (<c>runOperation</c> del SDK original): valida y deriva sin I/O, lee el número, reserva con clave, autoriza una sola vez
 /// y reconcilia con <c>FECompConsultar</c>. Los resultados fiscales se devuelven; los errores de input y de configuración se lanzan antes de escribir.
 /// </summary>
-internal sealed partial class IssueEngine(WsfeClient wsfe, WsmtxcaClient wsmtxca, IIdempotencyStore? store, ArcaEnvironment environment, string taxId, TimeProvider time, ILogger<IssueEngine> logger)
+internal sealed partial class IssueEngine(WsfeClient wsfe, WsmtxcaClient wsmtxca, IIdempotencyStore? store, ArcaEnvironment environment, string taxId, TimeProvider time, ILogger<IssueEngine> logger, IIdempotencyStore? local = null)
 {
     private const long MaxVoucherNumber = 99_999_999;
     private const int MaxKeyLength = 255;
@@ -47,6 +47,9 @@ internal sealed partial class IssueEngine(WsfeClient wsfe, WsmtxcaClient wsmtxca
     private const string RepresentedTaxIdField = "options.representedTaxId";
     private const string OwnerStoreMissing = "idempotencyKey requires a store. Pass an IIdempotencyStore to the ArcaClient constructor.";
     private const string ReservationDisappeared = "ARCA reservation disappeared after atomic creation lost.";
+
+    // Sin store, la numeración se serializa con el estado en proceso (lo mismo que hace WSFEX).
+    private readonly IIdempotencyStore _local = local ?? StoreCall.ProcessLocal;
 
     private static readonly AuthorizationEvidence _noEvidence = new(null, null, null, [], []);
 
@@ -78,8 +81,18 @@ internal sealed partial class IssueEngine(WsfeClient wsfe, WsmtxcaClient wsmtxca
         if (options.IdempotencyKey is not { } key)
         {
             var fresh = await prepare(cancellationToken).ConfigureAwait(false);
-            var number = await NextNumberAsync(fresh, options, cancellationToken).ConfigureAwait(false);
-            return await RunAuthorizationAsync(fresh, options, number, default, cancellationToken).ConfigureAwait(false);
+
+            // Sin clave no hay reserva: el lock evita que dos ventas simultáneas lean el mismo número y se atribuyan el comprobante una a la otra.
+            return await StoreCall.LockAsync(
+                store ?? _local,
+                StoreKeys.SequenceLock(environment, OwnerOf(options.RepresentedTaxId), fresh.Voucher.SalesPoint, fresh.Voucher.VoucherType),
+                async token =>
+                {
+                    var number = await NextNumberAsync(fresh, options, token).ConfigureAwait(false);
+                    return await RunAuthorizationAsync(fresh, options, number, default, token).ConfigureAwait(false);
+                },
+                logger,
+                cancellationToken).ConfigureAwait(false);
         }
 
         var keyStore = store ?? throw new ArcaConfigurationException(OwnerStoreMissing);

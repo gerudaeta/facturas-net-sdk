@@ -19,7 +19,8 @@ public sealed partial class WsaaClient
     private const string ProductionEnvironmentName = "production";
     private static readonly TimeSpan _refreshMargin = TimeSpan.FromSeconds(60);
 
-    private readonly ArcaOptions _options;
+    private readonly string _certificatePem;
+    private readonly string _privateKeyPem;
     private readonly ITokenCache _cache;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger _logger;
@@ -44,7 +45,9 @@ public sealed partial class WsaaClient
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
-        _options = options;
+        // Se copian acá: si el llamador reusa el mismo ArcaOptions para otro contribuyente, este cliente sigue firmando con lo que leyó al construirse.
+        _certificatePem = options.CertificatePem;
+        _privateKeyPem = options.PrivateKeyPem;
         _cache = cache ?? throw new ArgumentNullException(nameof(cache));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -52,7 +55,7 @@ public sealed partial class WsaaClient
         var environment = options.Environment!.Value;
         _url = ArcaEndpoints.GetUrl(ArcaService.Wsaa, environment);
         _keyPrefix = environment == ArcaEnvironment.Production ? ProductionEnvironmentName : TestEnvironmentName;
-        _certificateFingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(options.CertificatePem)));
+        _certificateFingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(_certificatePem)));
     }
 
     /// <summary>
@@ -214,7 +217,7 @@ public sealed partial class WsaaClient
     {
         var now = _timeProvider.GetUtcNow();
         var request = LoginTicketRequest.Build(service, now);
-        var cms = LoginTicketSigner.Sign(request, _options.CertificatePem, _options.PrivateKeyPem, now);
+        var cms = LoginTicketSigner.Sign(request, _certificatePem, _privateKeyPem, now);
         var ns = XNamespace.Get(ArcaServiceProfiles.Get(ArcaService.Wsaa).Namespace);
         var operation = new XElement(ns + LoginCmsOperation, new XElement(ns + InputName, cms));
         var response = await _transport.PostAsync(_url, ArcaService.Wsaa, operation, CancellationToken.None).ConfigureAwait(false);

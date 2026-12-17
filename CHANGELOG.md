@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-17
+
+### Fixed
+
+- Two simultaneous sales without an idempotency key can no longer end up with the same voucher. `IssueAsync`, `IssueCreditNoteAsync` and `IssueDebitNoteAsync` (WSFE and WSMTXCA) read the next number and authorize under a lock per issuer, sales point and voucher type, as WSFEX already did. Before, both calls could read the same number: one got `Rejected` (10016), or, if its request timed out and both sales were identical, `Authorized` with the CAE of the other sale.
+- Text that XML cannot carry (control characters other than tab and line breaks, unpaired surrogates) throws `ArcaValidationException` naming the field before any call to ARCA. Before, the result was `Indeterminate` although nothing had been sent, and with a key the reservation could never be authorized. It covers item descriptions and codes in WSMTXCA, tribute descriptions, optional field values, the FCE reference and the export texts.
+- Clients created without an `ITokenCache` share their WSAA tickets within the process when they use the same certificate and private key. Before, each `ArcaClient` logged in on its own, and WSAA can reject a second login while the first ticket is valid.
+- A client keeps the certificate and private key it was created with. Before, changing the same `ArcaOptions` object for another taxpayer could make the first client sign its next login with the wrong certificate.
+
+### Changed
+
+- Without a key, issuing now uses the lock of the `IIdempotencyStore` if the client has one, so it can throw `ArcaLockTimeoutException`, or `ArcaConfigurationException` if the store fails, before anything is sent to ARCA. Without a store the lock only covers the process: if several processes issue from the same sales point, use a key and a shared store.
+
 ## [1.0.0] - 2026-12-17
 
 First stable release. From here on, a breaking change to the public API only ships in a new major version.

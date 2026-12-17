@@ -112,7 +112,7 @@ public sealed class IssueSequenceTests : IDisposable
     {
         _f.Arca.Once(FakeArca.Authorize, async _ =>
         {
-            await _f.Client.IssueAsync(IssueFixture.Request(), cancellationToken: Ct);
+            await _f.Stranger().IssueAsync(IssueFixture.Request(), cancellationToken: Ct);
             return null;
         });
 

@@ -13,6 +13,7 @@ internal sealed class IssueFixture : IDisposable
 
     private readonly FakeHttpClientFactory _http;
     private readonly ArcaOptions _options;
+    private readonly InMemoryIdempotencyStore _local;
 
     public IssueFixture(bool withStore = true, IIdempotencyStore? store = null, ILoggerFactory? loggerFactory = null)
     {
@@ -27,7 +28,8 @@ internal sealed class IssueFixture : IDisposable
             CertificatePem = FakeArca.Certificate.CertificatePem,
             PrivateKeyPem = FakeArca.Certificate.PrivateKeyPem,
         };
-        Client = new ArcaClient(_http, _options, Time, loggerFactory, store: Store);
+        _local = new InMemoryIdempotencyStore(Time);
+        Client = new ArcaClient(_http, _options, Time, loggerFactory, tokenCache: new InMemoryTokenCache(), store: Store, localState: _local);
         Arca.SetLast(SalesPoint, InvoiceC, 76);
     }
 
@@ -42,6 +44,12 @@ internal sealed class IssueFixture : IDisposable
     /// <summary>Otro emisor (otro CUIT y su propio cliente) sobre el mismo ARCA simulado, el mismo store y el mismo reloj.</summary>
     public ArcaClient Sibling(string taxId) =>
         new(_http, new ArcaOptions { TaxId = taxId, Environment = ArcaEnvironment.Test, CertificatePem = _options.CertificatePem, PrivateKeyPem = _options.PrivateKeyPem }, Time, store: Store);
+
+    /// <summary>Otro cliente del mismo emisor en el mismo proceso: sin store, con el estado en proceso de este fixture.</summary>
+    public ArcaClient Peer() => new(_http, _options, Time, null, tokenCache: new InMemoryTokenCache(), store: null, localState: _local);
+
+    /// <summary>Un cliente que representa a otro proceso: mismo emisor y mismo ARCA, pero sin store y con su propio estado en proceso (no comparte lock).</summary>
+    public ArcaClient Stranger() => new(_http, _options, Time, null, tokenCache: new InMemoryTokenCache(), store: null, localState: new InMemoryIdempotencyStore(Time));
 
     /// <summary>Factura C a consumidor final, sin fecha (hoy).</summary>
     public static IssueRequest Request(long amount = 10_000, DateOnly? date = null) => new()

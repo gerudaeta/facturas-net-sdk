@@ -105,7 +105,13 @@ internal static partial class ExportDerivation
             throw ValidationErrors.Missing($"{field} is required.", field, $"a non-empty string of at most {max} characters");
         }
 
-        return value.Length > max ? throw ValidationErrors.InvalidValue(field, $"at most {max} characters") : value;
+        if (value.Length > max)
+        {
+            throw ValidationErrors.InvalidValue(field, $"at most {max} characters");
+        }
+
+        ValidationErrors.AssertXmlText(value, field);
+        return value;
     }
 
     /// <summary>Como <see cref="Text"/>, pero ausente es válido.</summary>
